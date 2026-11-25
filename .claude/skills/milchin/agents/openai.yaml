@@ -1,0 +1,6 @@
+interface:
+  display_name: "Мильчин"
+  short_description: "Приводит текст к нормам русской типографики"
+  icon_small: "./assets/brand/icon-milchin.svg"
+  icon_large: "./assets/brand/icon-milchin.png"
+  brand_color: "#EE402C"

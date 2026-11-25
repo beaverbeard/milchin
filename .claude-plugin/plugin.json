@@ -1,13 +1,13 @@
 {
   "name": "milchin",
   "displayName": "Мильчин",
-  "version": "1.0.4",
-  "description": "Deterministic typographer for Russian-language text: guillemets, dashes, non-breaking spaces, Unicode hygiene. Pure Python, zero LLM tokens.",
+  "version": "1.0.5",
+  "description": "Для русского языка · For Russian. Скилл-типограф: приводит текст к нормам русской типографики. Проверяет и исправляет кавычки, тире и пробелы. / A typography skill: formats text to Russian typesetting rules. Checks quotes, dashes and spacing.",
   "author": {
     "name": "Rodion Scryabin (beaverbeard)",
     "url": "https://github.com/beaverbeard"
   },
-  "homepage": "https://github.com/beaverbeard/milchin",
+  "homepage": "https://redaktozavr.ru/rAIdactor?utm_source=skills",
   "repository": "https://github.com/beaverbeard/milchin",
   "license": "MIT",
   "keywords": [
@@ -17,5 +17,7 @@
   ],
   "skills": [
     "./.claude/skills/"
-  ]
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/beaverbeard/milchin"
 }
