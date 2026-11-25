@@ -112,13 +112,12 @@ Learn to give clearer briefs, retain your own voice and spot invented details. T
 
 ## The person behind the name
 
-<img src="assets/people/milchin.jpg" alt="Arkady Emmanuilovich Milchin" align="right" width="128" hspace="12">
-
-**Arkady Emmanuilovich Milchin (1924–2014)**
-
-Arkady Milchin was an editor and publishing scholar who taught people to make publications easier to read. With Lyudmila Cheltsova, he compiled The Publisher’s and Author’s Handbook, covering text presentation from abbreviations and numbers to headings, tables and notes. It explains why these conventions matter and how they help readers, rather than merely listing rules. Our typography skill carries his name because its final pass tidies quotation marks, dashes and spacing so that presentation supports the content.
-
-<br clear="all">
+<picture>
+  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/people/biography-en-dark-mobile.png">
+  <source media="(max-width: 600px)" srcset="assets/people/biography-en-light-mobile.png">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/people/biography-en-dark.png">
+  <img src="assets/people/biography-en-light.png" alt="Arkady Emmanuilovich Milchin (1924–2014). Arkady Milchin was an editor and publishing scholar who taught people to make publications easier to read. With Lyudmila Cheltsova, he compiled The Publisher’s and Author’s Handbook, covering text presentation from abbreviations and numbers to headings, tables and notes. It explains why these conventions matter and how they help readers, rather than merely listing rules. Our typography skill carries his name because its final pass tidies quotation marks, dashes and spacing so that presentation supports the content." width="1280">
+</picture>
 
 Photo: photographer unidentified · [source and terms](assets/people/CREDITS.md).
 

@@ -15,5 +15,97 @@
   "changes": "none; original file downloaded byte-for-byte",
   "http_status": 200,
   "retrieval": "cached successful HTTP download; see source metadata",
-  "use_context": "Illustration of an educational biographical note; no open reuse permission claimed."
+  "use_context": "Illustration of an educational biographical note; no open reuse permission claimed.",
+  "card_renders": [
+    {
+      "slug": "milchin",
+      "lang": "ru",
+      "layout": "wide",
+      "theme": "light",
+      "file": "biography-ru-light.png",
+      "width": 1280,
+      "height": 630,
+      "sha256": "b0306223b35d2fa0493c7d5fb5d0754d51a5fa1b059e060ca8f36838f4e7601b",
+      "portrait_sha256": "09964aa00a2ed0716f035e209c74a61aabddc8fd3a43d0a9ef1fbf4fd36705a4"
+    },
+    {
+      "slug": "milchin",
+      "lang": "ru",
+      "layout": "wide",
+      "theme": "dark",
+      "file": "biography-ru-dark.png",
+      "width": 1280,
+      "height": 630,
+      "sha256": "f5a25ed3ba6fff3632d5f652512b9cb61ea8403612ce821c796f38c84578ab92",
+      "portrait_sha256": "09964aa00a2ed0716f035e209c74a61aabddc8fd3a43d0a9ef1fbf4fd36705a4"
+    },
+    {
+      "slug": "milchin",
+      "lang": "ru",
+      "layout": "mobile",
+      "theme": "light",
+      "file": "biography-ru-light-mobile.png",
+      "width": 840,
+      "height": 1046,
+      "sha256": "2eef9060a753142e27cc5bb80689bbec7f5d3167ae03132f96d7752caaef13cc",
+      "portrait_sha256": "09964aa00a2ed0716f035e209c74a61aabddc8fd3a43d0a9ef1fbf4fd36705a4"
+    },
+    {
+      "slug": "milchin",
+      "lang": "ru",
+      "layout": "mobile",
+      "theme": "dark",
+      "file": "biography-ru-dark-mobile.png",
+      "width": 840,
+      "height": 1046,
+      "sha256": "085e4d8d0f7dc02dd1475360af8c9161db9f29edc6d22ff18bbecc33bfd1ec52",
+      "portrait_sha256": "09964aa00a2ed0716f035e209c74a61aabddc8fd3a43d0a9ef1fbf4fd36705a4"
+    },
+    {
+      "slug": "milchin",
+      "lang": "en",
+      "layout": "wide",
+      "theme": "light",
+      "file": "biography-en-light.png",
+      "width": 1280,
+      "height": 588,
+      "sha256": "2ec2161de0611cc94da75deca4b887738448dac81129b392faf71bb5589d269b",
+      "portrait_sha256": "09964aa00a2ed0716f035e209c74a61aabddc8fd3a43d0a9ef1fbf4fd36705a4"
+    },
+    {
+      "slug": "milchin",
+      "lang": "en",
+      "layout": "wide",
+      "theme": "dark",
+      "file": "biography-en-dark.png",
+      "width": 1280,
+      "height": 588,
+      "sha256": "54ae43801b0b84d497cc79474f95e50e90cf886e3777cb2d6f83ba385e53dce6",
+      "portrait_sha256": "09964aa00a2ed0716f035e209c74a61aabddc8fd3a43d0a9ef1fbf4fd36705a4"
+    },
+    {
+      "slug": "milchin",
+      "lang": "en",
+      "layout": "mobile",
+      "theme": "light",
+      "file": "biography-en-light-mobile.png",
+      "width": 840,
+      "height": 993,
+      "sha256": "6a7c4870860d90f122d2eac2a8b174d005d7a971b9ca26e7e060e513fac3ab99",
+      "portrait_sha256": "09964aa00a2ed0716f035e209c74a61aabddc8fd3a43d0a9ef1fbf4fd36705a4"
+    },
+    {
+      "slug": "milchin",
+      "lang": "en",
+      "layout": "mobile",
+      "theme": "dark",
+      "file": "biography-en-dark-mobile.png",
+      "width": 840,
+      "height": 993,
+      "sha256": "833f4e341e25039cf460e20a3fc1e82b6ff17cd23e3f2ef79e382d8b21bcb3ac",
+      "portrait_sha256": "09964aa00a2ed0716f035e209c74a61aabddc8fd3a43d0a9ef1fbf4fd36705a4"
+    }
+  ],
+  "card_layout": "separate portrait and text blocks; mobile paragraph below the portrait/name row",
+  "card_font": "Onest Regular/Bold"
 }

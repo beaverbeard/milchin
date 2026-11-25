@@ -7,7 +7,7 @@
 - Author: Фотограф на странице издателя не указан
 - Date: not stated
 - License / status as stated by the source: No explicit reusable image license found on source page
-- Changes: none. The source image has not been edited.
+- Portrait changes: none. The card adds typography and layout around the original photograph.
 - SHA-256: `09964aa00a2ed0716f035e209c74a61aabddc8fd3a43d0a9ef1fbf4fd36705a4`
 
 The repository’s MIT license does not replace the photograph’s separate terms.
