@@ -1,0 +1,19 @@
+{
+  "file": "portraits/milchin.jpg",
+  "sha256": "09964aa00a2ed0716f035e209c74a61aabddc8fd3a43d0a9ef1fbf4fd36705a4",
+  "dimensions": [
+    300,
+    200
+  ],
+  "media_type": "image/jpeg",
+  "image_url": "https://img.artlebedev.ru/everything/izdal/spravochnik-izdatelya-i-avtora-2014/milchin.jpg",
+  "source_url": "https://www.artlebedev.ru/izdal/spravochnik-izdatelya-i-avtora-2014/",
+  "author": "Фотограф на странице издателя не указан",
+  "license": "No explicit reusable image license found on source page",
+  "license_url": null,
+  "rights_status": "nonfree_no_open_reuse_license",
+  "changes": "none; original file downloaded byte-for-byte",
+  "http_status": 200,
+  "retrieval": "cached successful HTTP download; see source metadata",
+  "use_context": "Illustration of an educational biographical note; no open reuse permission claimed."
+}
