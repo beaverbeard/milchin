@@ -1,7 +1,7 @@
 {
   "name": "milchin",
   "displayName": "Мильчин",
-  "version": "1.0.5",
+  "version": "1.1.0",
   "description": "Для русского языка · For Russian. Скилл-типограф: приводит текст к нормам русской типографики. Проверяет и исправляет кавычки, тире и пробелы. / A typography skill: formats text to Russian typesetting rules. Checks quotes, dashes and spacing.",
   "author": {
     "name": "Rodion Scryabin (beaverbeard)",

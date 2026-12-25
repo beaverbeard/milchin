@@ -58,7 +58,7 @@
   TG5 — NBSP после стр./гл./рис./кв./см./г./ул., § + номер, римское + в./вв.
   TG6 — диапазоны годов (гг.), веков (вв.), дней (+ месяц) -> en-dash без пробелов
   TG7 — наращение после цифры: `25-ый` -> `25-й`, `90-ые` -> `90-е`, `5-ого` -> `5-го`
-  TG8 — хвостовые пробелы в конце строки -> убрать
+  TG8 — убрать хвостовые пробелы вне защищённых переносов Markdown
 
 Спорные — под флагами конфига (дефолты = рус. веб-традиция):
   --percent-space  (T7)  : по умолчанию OFF (слитно «10%»)
@@ -83,6 +83,7 @@
 """
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -180,23 +181,89 @@ class ZoneProtector:
     маскируется только url.
     """
 
-    def __init__(self):
+    def __init__(self, source):
         self.store = []
-        self.ph_re = re.compile(re.escape(PH_OPEN) + r"(\d+)" + re.escape(PH_CLOSE))
+        self.opening = PH_OPEN
+        while self.opening in source:
+            self.opening += PH_OPEN
+        self.ph_re = re.compile(re.escape(self.opening) + r"(\d+)" + re.escape(PH_CLOSE))
 
     def _stash(self, text):
         idx = len(self.store)
         self.store.append(text)
-        return PH_OPEN + str(idx) + PH_CLOSE
+        return self.opening + str(idx) + PH_CLOSE
 
-    def mask(self, text):
+    def mask_fences(self, text):
+        lines = text.splitlines(keepends=True)
+        result = []
+        start = None
+        closing = None
+        for i, line in enumerate(lines):
+            if closing:
+                if closing.fullmatch(line.rstrip("\r\n")):
+                    body = "".join(lines[start:i + 1])
+                    content = body.rstrip("\r\n")
+                    result.append(self._stash(content) + body[len(content):])
+                    closing = None
+                continue
+            opening = re.match(r"^ {0,3}(`{3,}|~{3,})([^\r\n]*)", line)
+            if opening and not (opening[1][0] == "`" and "`" in opening[2]):
+                start = i
+                fence = opening[1]
+                closing = re.compile(r" {0,3}" + re.escape(fence[0]) + "{%d,}[ \t]*" % len(fence))
+            else:
+                result.append(line)
+        if closing:
+            result.append(self._stash("".join(lines[start:])))
+        return "".join(result)
+
+    def mask_markdown(self, text):
+        # Строка-разделитель GFM-таблицы и соседние строки с ячейками.
+        table = (
+            r"(?m)^[^\r\n]*\|[^\r\n]*\r?\n"
+            r"[ ]{0,3}\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*(?=\r?$)"
+            r"(?:\r?\n[^\r\n]*\|[^\r\n]*)*"
+        )
+        text = re.sub(table, lambda m: self._stash(m[0]), text)
+        # Защищаем строки с отступом консервативно, включая вложенные блоки.
+        text = re.sub(r"(?m)^(?: {4}| {0,3}\t)[^\r\n]*",
+                      lambda m: self._stash(m[0]), text)
+        return re.sub(r"(?<=[^ \t\r\n]) {2,}(?=\r?\n[^\S\r\n]*[^\s])",
+                      lambda m: self._stash(m[0]), text)
+
+    def mask_quotes(self, text, protected):
+        spans = []
+        for quote in set(protected) - {""}:
+            start = text.find(quote)
+            while start != -1:
+                spans.append((start, start + len(quote)))
+                start = text.find(quote, start + 1)
+        if not spans:
+            return text
+        merged = []
+        for start, end in sorted(spans):
+            if merged and start < merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+            else:
+                merged.append((start, end))
+        chunks = []
+        position = 0
+        for start, end in merged:
+            chunks.extend((text[position:start], self._stash(text[start:end])))
+            position = end
+        return "".join(chunks) + text[position:]
+
+    def mask(self, text, markdown=False, protected=()):
         # 0. YAML-фронтматтер в начале файла: `---` … `---`. Кавычки/двоеточия там —
         #    синтаксис YAML, не типографика; ёлочки сломали бы парсинг. Маскируем целиком.
         text = re.sub(r"\A---\r?\n.*?\r?\n---(?=\r?\n|\Z)",
                       lambda m: self._stash(m.group(0)), text, flags=re.DOTALL)
         # 1. fenced code blocks
-        text = re.sub(r"```.*?```|~~~.*?~~~",
-                      lambda m: self._stash(m.group(0)), text, flags=re.DOTALL)
+        if markdown:
+            text = self.mask_markdown(self.mask_fences(text))
+        else:
+            text = re.sub(r"```.*?```|~~~.*?~~~",
+                          lambda m: self._stash(m.group(0)), text, flags=re.DOTALL)
         # 2. inline code (учёт двойных бэктиков)
         text = re.sub(r"(`+)(?:(?!\1).)*?\1",
                       lambda m: self._stash(m.group(0)), text, flags=re.DOTALL)
@@ -216,7 +283,7 @@ class ZoneProtector:
                       lambda m: self._stash(m.group(0)), text)
         text = re.sub(r"(?<!\w)#[\w]+",
                       lambda m: self._stash(m.group(0)), text)
-        return text
+        return self.mask_quotes(text, protected) if protected else text
 
     def unmask(self, text):
         prev = None
@@ -469,10 +536,13 @@ def rule_T4_range_endash(text, c):
     """T4 — числовой диапазон \\d-\\d -> en-dash. Защита: телефоны, ISO-даты."""
     n = [0]
     protected = []
+    opening = PH_OPEN + "R"
+    while opening in text:
+        opening += PH_OPEN
 
     def stash(m):
         protected.append(m.group(0))
-        return PH_OPEN + "R" + str(len(protected) - 1) + PH_CLOSE
+        return opening + str(len(protected) - 1) + PH_CLOSE
 
     text = re.sub(r"(?<![\d-])\d{4}-\d{2}-\d{2}(?![\d-])", stash, text)  # ISO-дата (и в 2026-10-29_файл)
     text = re.sub(r"\b\d+(?:-\d+){2,}\b", stash, text)          # телефоны
@@ -482,7 +552,7 @@ def rule_T4_range_endash(text, c):
         return m.group(1) + ENDASH + m.group(2)
 
     text = re.sub(r"(\d)-(\d)", sub, text)
-    text = re.sub(re.escape(PH_OPEN) + r"R(\d+)" + re.escape(PH_CLOSE),
+    text = re.sub(re.escape(opening) + r"(\d+)" + re.escape(PH_CLOSE),
                   lambda m: protected[int(m.group(1))], text)
     if n[0]:
         c.add("T4", n[0])
@@ -829,7 +899,7 @@ def rule_TG7_ordinals(text, c):
 def rule_TG8_trailing_space(text, c):
     """TG8 — хвостовые пробелы/табы/NBSP в конце строки -> убрать.
 
-    Markdown hard break (`  ` в конце строки) T14 и раньше схлопывал — новых потерь нет.
+    В режиме Markdown жёсткие переносы уже замаскированы.
     """
     text, k = re.subn(r"[\x20\t" + NBSP + r"]+(?=\r?\n|\Z)", "", text)
     c.add("TG8", k)
@@ -911,15 +981,18 @@ def rule_T10_initials(text, c, initials_space):
 # ---------------------------------------------------------------------------
 # КОНВЕЙЕР
 # ---------------------------------------------------------------------------
-def proofread(text, percent_space=False, initials_space=True, ruble=False, iso_dates=False):
+def proofread(text, percent_space=False, initials_space=True, ruble=False, iso_dates=False,
+              markdown=False, protected=()):
     """Полный конвейер в рекомендованном спеками порядке. -> (text, Counter)."""
     c = Counter()
 
-    text = rule_W9_nfc(text, c)
+    zp = ZoneProtector(text)
     text = rule_W3_bom(text, c)
-
-    zp = ZoneProtector()
-    text = zp.mask(text)
+    # Сначала бережём синтаксис Markdown. Цитату, пересекающую его границы,
+    # проверяем повторно после восстановления масок.
+    source = text
+    text = zp.mask(text, markdown=markdown, protected=protected)
+    text = rule_W9_nfc(text, c)
 
     # юникод-гигиена
     text = rule_W2_zerowidth(text, c)
@@ -975,6 +1048,8 @@ def proofread(text, percent_space=False, initials_space=True, ruble=False, iso_d
         text = rule_TG9_ruble(text, c)
 
     text = zp.unmask(text)
+    if protected and any(source.count(q) != text.count(q) for q in set(protected) - {""}):
+        raise ValueError("изменилось количество защищённых цитат")
     return text, c
 
 
@@ -1218,6 +1293,8 @@ def main(argv=None):
         description="Мильчин — типограф русского текста: ёлочки, тире, неразрывные "
                     "пробелы, юникод-гигиена. Детерминированно, без LLM, без зависимостей.")
     p.add_argument("--file", help="входной файл (иначе stdin)")
+    p.add_argument("--markdown", action="store_true", help="беречь структуру Markdown (авто для .md/.markdown)")
+    p.add_argument("--protected", metavar="JSON", help="файл со списком protected_quotes")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--fix", action="store_true",
                       help="исправить и напечатать в stdout (по умолчанию)")
@@ -1250,18 +1327,30 @@ def main(argv=None):
             p.error("--in-place совместим только с --fix (запись на месте)")
 
     if args.file:
-        with open(args.file, "r", encoding="utf-8") as f:
+        with open(args.file, "r", encoding="utf-8", newline="") as f:
             text = f.read()
     else:
         text = sys.stdin.read()
 
-    fixed, c = proofread(
-        text,
-        percent_space=args.percent_space,
-        initials_space=not args.no_initials_space,
-        ruble=args.ruble,
-        iso_dates=args.iso_dates,
-    )
+    protected = []
+    try:
+        if args.protected:
+            with open(args.protected, encoding="utf-8") as f:
+                data = json.load(f)
+            protected = data.get("protected_quotes") if isinstance(data, dict) else data
+            if not isinstance(protected, list) or not all(isinstance(q, str) for q in protected):
+                raise ValueError("--protected: нужен список строк protected_quotes")
+        fixed, c = proofread(
+            text,
+            percent_space=args.percent_space,
+            initials_space=not args.no_initials_space,
+            ruble=args.ruble,
+            iso_dates=args.iso_dates,
+            markdown=args.markdown or bool(args.file and args.file.lower().endswith((".md", ".markdown"))),
+            protected=protected,
+        )
+    except (OSError, ValueError) as err:
+        p.error(str(err))
 
     if args.check:
         for line in c.summary_lines():
