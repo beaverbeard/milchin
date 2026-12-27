@@ -19,7 +19,7 @@
 
 Защита зон (КРИТИЧНО, до любой типографики, восстановление после — W11/W12):
   - inline-code `...`, fenced ```...```  -> плейсхолдеры (содержимое не трогаем)
-  - URL (http/https/<URL>)               -> плейсхолдеры
+  - URL (http/https/mailto/<URL>)               -> плейсхолдеры
   - markdown-ссылки [текст](url)         -> текст типографим, url НЕ трогаем
   - @mentions, #hashtags                 -> плейсхолдеры
 
@@ -273,10 +273,10 @@ class ZoneProtector:
             return "[" + inner + "](" + self._stash(url) + ")"
         text = re.sub(r"\[([^\]]*)\]\(([^)]+)\)", _link, text)
         # 4. угловые ссылки <url>
-        text = re.sub(r"<https?://[^>\s]+>",
+        text = re.sub(r"<(?:https?://|(?i:mailto:))[^>\s]+>",
                       lambda m: self._stash(m.group(0)), text)
         # 5. голые URL
-        text = re.sub(r"https?://[^\s<>\)\]]+",
+        text = re.sub(r"(?:https?://|(?i:mailto:))[^\s<>\)\]]+",
                       lambda m: self._stash(m.group(0)), text)
         # 6. @mentions и #hashtags (W11)
         text = re.sub(r"(?<!\w)@[\w_]+",
@@ -545,6 +545,7 @@ def rule_T4_range_endash(text, c):
         return opening + str(len(protected) - 1) + PH_CLOSE
 
     text = re.sub(r"(?<![\d-])\d{4}-\d{2}-\d{2}(?![\d-])", stash, text)  # ISO-дата (и в 2026-10-29_файл)
+    text = re.sub(r"(?<![\d.])\d+(?:\.\d+){2,}(?:[-+][\w.-]+)*", stash, text)  # version/build identifiers
     text = re.sub(r"\b\d+(?:-\d+){2,}\b", stash, text)          # телефоны
 
     def sub(m):
@@ -656,6 +657,10 @@ def rule_T6_number_unit(text, c):
     pat = re.compile(r"(\d)\x20?(" + units + r")(?![\w])")
 
     def sub(m):
+        # A glued one-letter unit is ambiguous (iPhone 5с, class 5г).
+        unit = m.group(2)
+        if len(unit) == 1 and unit.isalpha() and m.group(0) == m.group(1) + unit:
+            return m.group(0)
         n[0] += 1
         return m.group(1) + NBSP + m.group(2)
 
@@ -1179,6 +1184,29 @@ SELFTESTS = [
      None, {}),
 ]
 
+
+
+# Issue #1: protect addresses, versions and ambiguous one-letter suffixes.
+SELFTESTS += [
+    ('issue #1: Пишите: mailto:x@y.ru', 'Пишите: mailto:x@y.ru', None, {}),
+    ('issue #1: <mailto:x@y.ru>', '<mailto:x@y.ru>', None, {}),
+    ('issue #1: Пакет 2.4.1-3 вышел', 'Пакет 2.4.1-3 вышел', None, {}),
+    ('issue #1: Купил iPhone 5с', 'Купил iPhone 5с', None, {}),
+    ('issue #1: Учится в 5г', 'Учится в 5г', 'Учится в\xa05г', {}),
+    ('issue #1: mailto:x@y.ru?subject=Hello:there&body=One,two', 'mailto:x@y.ru?subject=Hello:there&body=One,two', None, {}),
+    ('issue #1: <MAILTO:x@y.ru>', '<MAILTO:x@y.ru>', None, {}),
+    ('issue #1: Версия v2.4.1-3', 'Версия v2.4.1-3', None, {}),
+    ('issue #1: Пакет 12.34.56-789+build.1-2', 'Пакет 12.34.56-789+build.1-2', None, {}),
+    ('issue #1: 5м и 5л', '5м и 5л', '5м и\xa05л', {}),
+    ('issue #1: 10-15', '10-15', '10–15', {}),
+    ('issue #1: 1.5-2 раза', '1.5-2 раза', '1.5–2 раза', {}),
+    ('issue #1: 1.2-3', '1.2-3', '1.2–3', {}),
+    ('issue #1: Вес 5 г', 'Вес 5 г', 'Вес 5\xa0г', {}),
+    ('issue #1: Вес 5кг', 'Вес 5кг', 'Вес 5\xa0кг', {}),
+    ('issue #1: Ждать 5 с', 'Ждать 5 с', 'Ждать 5\xa0с', {}),
+    ('issue #1: Пишите: [почта](mailto:x@y.ru)', 'Пишите: [почта](mailto:x@y.ru)', None, {}),
+    ('issue #1: Итог:всё готово', 'Итог:всё готово', 'Итог: всё готово', {}),
+]
 
 def _run_cli_selftests():
     """CLI-уровневые проверки --in-place (файловый ввод/вывод, не proofread).
