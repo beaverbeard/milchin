@@ -125,4 +125,4 @@ Photo: photographer unidentified · [source and terms](assets/people/CREDITS.md)
 
 Check the tools available in your app when setting up. The English page translates the documentation.
 
-[SKILL.md](https://github.com/beaverbeard/milchin/blob/81e378aa75473780eb7696e2fb441e788fe6d2e2/.claude/skills/milchin/SKILL.md) · [MIT](https://github.com/beaverbeard/milchin/blob/81e378aa75473780eb7696e2fb441e788fe6d2e2/LICENSE)
+[SKILL.md](https://github.com/beaverbeard/milchin/blob/cb16156dcca56a5b26740236981d874cb7de60d8/.claude/skills/milchin/SKILL.md) · [MIT](https://github.com/beaverbeard/milchin/blob/cb16156dcca56a5b26740236981d874cb7de60d8/LICENSE)
